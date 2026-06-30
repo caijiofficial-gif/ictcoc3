@@ -1,0 +1,855 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ICT COC3 - Client and Server</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1a5276 0%, #2e86ab 50%, #a23b72 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 25px 80px rgba(0,0,0,0.35);
+            max-width: 750px;
+            width: 100%;
+            padding: 40px;
+            animation: slideIn 0.6s ease-out;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(-40px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        h1 {
+            text-align: center;
+            color: #1a5276;
+            margin-bottom: 8px;
+            font-size: 2.2em;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 5px;
+            font-size: 1.1em;
+        }
+
+        .topic {
+            text-align: center;
+            color: #a23b72;
+            font-weight: bold;
+            font-size: 1.2em;
+            margin-bottom: 25px;
+        }
+
+        /* Name Section */
+        .name-section {
+            text-align: center;
+        }
+
+        .name-section input {
+            width: 100%;
+            padding: 16px;
+            font-size: 1.2em;
+            border: 2px solid #ddd;
+            border-radius: 12px;
+            margin: 20px 0;
+            transition: all 0.3s;
+            text-align: center;
+        }
+
+        .name-section input:focus {
+            outline: none;
+            border-color: #2e86ab;
+            box-shadow: 0 0 0 3px rgba(46, 134, 171, 0.2);
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #1a5276 0%, #2e86ab 50%, #a23b72 100%);
+            color: white;
+            border: none;
+            padding: 16px 50px;
+            font-size: 1.1em;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: bold;
+            letter-spacing: 0.5px;
+        }
+
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 25px rgba(26, 82, 118, 0.4);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .btn:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+
+        /* Quiz Section */
+        .quiz-section {
+            display: none;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 12px;
+            background: #e8e8e8;
+            border-radius: 6px;
+            margin-bottom: 20px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #1a5276 0%, #2e86ab 50%, #a23b72 100%);
+            border-radius: 6px;
+            transition: width 0.4s ease;
+        }
+
+        .question-counter {
+            text-align: right;
+            color: #888;
+            font-size: 0.95em;
+            margin-bottom: 12px;
+            font-weight: 500;
+        }
+
+        .question {
+            font-size: 1.25em;
+            color: #222;
+            margin-bottom: 25px;
+            line-height: 1.6;
+            font-weight: 600;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 12px;
+            border-left: 4px solid #2e86ab;
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .option {
+            background: #ffffff;
+            border: 2px solid #e0e0e0;
+            padding: 16px 20px;
+            border-radius: 14px;
+            cursor: pointer;
+            transition: all 0.25s;
+            font-size: 1.05em;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .option:hover {
+            background: #e8f4f8;
+            border-color: #2e86ab;
+            transform: translateX(8px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+        }
+
+        .option.selected {
+            background: linear-gradient(135deg, #1a5276 0%, #2e86ab 100%);
+            color: white;
+            border-color: #1a5276;
+            box-shadow: 0 6px 20px rgba(26, 82, 118, 0.3);
+        }
+
+        .option.correct {
+            background: #27ae60;
+            color: white;
+            border-color: #27ae60;
+        }
+
+        .option.wrong {
+            background: #e74c3c;
+            color: white;
+            border-color: #e74c3c;
+        }
+
+        .option-letter {
+            font-weight: bold;
+            min-width: 36px;
+            height: 36px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(0,0,0,0.08);
+            border-radius: 50%;
+            font-size: 0.95em;
+            flex-shrink: 0;
+        }
+
+        .selected .option-letter,
+        .correct .option-letter,
+        .wrong .option-letter {
+            background: rgba(255,255,255,0.25);
+        }
+
+        .nav-buttons {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 35px;
+            gap: 12px;
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+        }
+
+        .btn-secondary:hover {
+            box-shadow: 0 10px 20px rgba(108, 117, 125, 0.4);
+        }
+
+        /* Results Section */
+        .results-section {
+            display: none;
+            text-align: center;
+        }
+
+        .results-section h2 {
+            color: #1a5276;
+            margin-bottom: 15px;
+            font-size: 1.8em;
+        }
+
+        .student-name {
+            font-size: 1.6em;
+            color: #a23b72;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+
+        .score-circle {
+            width: 220px;
+            height: 220px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #1a5276 0%, #2e86ab 50%, #a23b72 100%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            margin: 25px auto;
+            color: white;
+            box-shadow: 0 20px 40px rgba(26, 82, 118, 0.35);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.03); }
+        }
+
+        .score-number {
+            font-size: 4em;
+            font-weight: bold;
+        }
+
+        .score-label {
+            font-size: 1.1em;
+            opacity: 0.9;
+            margin-top: -5px;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin: 25px 0;
+        }
+
+        .stat-box {
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            padding: 18px;
+            border-radius: 14px;
+            border: 1px solid #e0e0e0;
+        }
+
+        .stat-value {
+            font-size: 1.8em;
+            font-weight: bold;
+            color: #1a5276;
+        }
+
+        .stat-label {
+            color: #666;
+            font-size: 0.95em;
+            margin-top: 4px;
+        }
+
+        .feedback {
+            font-size: 1.15em;
+            color: #444;
+            margin: 20px 0;
+            padding: 22px;
+            background: linear-gradient(135deg, #f8f9fa 0%, #e8f4f8 100%);
+            border-radius: 16px;
+            border: 1px solid #d0e8f2;
+        }
+
+        .save-status {
+            font-size: 0.95em;
+            margin: 10px 0 20px;
+            min-height: 20px;
+            font-weight: 600;
+        }
+
+        .save-status.saving { color: #2e86ab; }
+        .save-status.saved { color: #27ae60; }
+        .save-status.error { color: #e74c3c; }
+
+        .review-section {
+            margin-top: 30px;
+            text-align: left;
+            max-height: 450px;
+            overflow-y: auto;
+            padding-right: 10px;
+        }
+
+        .review-item {
+            background: #ffffff;
+            padding: 16px;
+            border-radius: 12px;
+            margin-bottom: 12px;
+            border-left: 5px solid #ddd;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+
+        .review-item.correct-review {
+            border-left-color: #27ae60;
+            background: #f0fff4;
+        }
+
+        .review-item.wrong-review {
+            border-left-color: #e74c3c;
+            background: #fff5f5;
+        }
+
+        .review-status {
+            font-weight: bold;
+            margin-bottom: 6px;
+            font-size: 1.05em;
+        }
+
+        .correct-review .review-status { color: #27ae60; }
+        .wrong-review .review-status { color: #c0392b; }
+
+        /* Leaderboard */
+        .leaderboard-section {
+            margin-top: 30px;
+            text-align: left;
+        }
+
+        .leaderboard-section h3 {
+            color: #1a5276;
+            margin-bottom: 12px;
+            text-align: center;
+        }
+
+        .leaderboard-list {
+            max-height: 320px;
+            overflow-y: auto;
+            border: 1px solid #e0e0e0;
+            border-radius: 12px;
+        }
+
+        .leaderboard-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px 16px;
+            border-bottom: 1px solid #eee;
+            font-size: 0.95em;
+        }
+
+        .leaderboard-row:last-child { border-bottom: none; }
+
+        .leaderboard-row.me {
+            background: #e8f4f8;
+            font-weight: bold;
+        }
+
+        .lb-rank {
+            min-width: 28px;
+            font-weight: bold;
+            color: #2e86ab;
+        }
+
+        .lb-name {
+            flex: 1;
+            padding: 0 10px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .lb-score {
+            font-weight: bold;
+            color: #1a5276;
+        }
+
+        .hidden { display: none !important; }
+
+        /* Scrollbar styling */
+        .review-section::-webkit-scrollbar, .leaderboard-list::-webkit-scrollbar { width: 8px; }
+        .review-section::-webkit-scrollbar-track, .leaderboard-list::-webkit-scrollbar-track { background: #f1f1f1; border-radius: 4px; }
+        .review-section::-webkit-scrollbar-thumb, .leaderboard-list::-webkit-scrollbar-thumb { background: #2e86ab; border-radius: 4px; }
+
+        @media (max-width: 600px) {
+            .container { padding: 25px; }
+            h1 { font-size: 1.6em; }
+            .question { font-size: 1.1em; padding: 12px; }
+            .option { font-size: 0.95em; padding: 14px; }
+            .score-circle { width: 160px; height: 160px; }
+            .score-number { font-size: 3em; }
+            .stats { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Name Entry Section -->
+        <div class="name-section" id="nameSection">
+            <h1>🖥️ ICT COC3</h1>
+            <p class="subtitle">Computer Systems Servicing NC II</p>
+            <p class="topic">Client and Server Configuration</p>
+            <p style="color: #666; margin-bottom: 20px;">Enter your name to begin</p>
+            <input type="text" id="studentName" placeholder="Your Full Name" autocomplete="name">
+            <br>
+            <button class="btn" onclick="startApp()">Start</button>
+        </div>
+
+        <!-- Question Section -->
+        <div class="quiz-section" id="quizSection">
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+            </div>
+            <div class="question-counter" id="questionCounter">Question 1 of 40</div>
+            <div class="question" id="questionText"></div>
+            <div class="options" id="optionsContainer"></div>
+            <div class="nav-buttons">
+                <button class="btn btn-secondary" id="prevBtn" onclick="prevQuestion()" disabled>← Previous</button>
+                <button class="btn" id="nextBtn" onclick="nextQuestion()" disabled>Next →</button>
+            </div>
+        </div>
+
+        <!-- Results Section -->
+        <div class="results-section" id="resultsSection">
+            <h2>🎉 Completed!</h2>
+            <div class="student-name" id="resultName"></div>
+            <div class="score-circle">
+                <div class="score-number" id="scoreNumber">0</div>
+                <div class="score-label">out of 40</div>
+            </div>
+            <div class="stats">
+                <div class="stat-box">
+                    <div class="stat-value" id="percentage">0%</div>
+                    <div class="stat-label">Percentage</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-value" id="grade">F</div>
+                    <div class="stat-label">Grade</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-value" id="correctCount">0</div>
+                    <div class="stat-label">Correct Answers</div>
+                </div>
+            </div>
+            <div class="feedback" id="feedback"></div>
+            <div class="save-status" id="saveStatus"></div>
+            <button class="btn" onclick="toggleReview()" id="reviewBtn">📋 Show Review</button>
+            <div class="review-section hidden" id="reviewSection"></div>
+
+            <div class="leaderboard-section">
+                <h3>🏆 Top Scores</h3>
+                <div class="leaderboard-list" id="leaderboardList">
+                    <div class="leaderboard-row"><span>Loading scores...</span></div>
+                </div>
+            </div>
+
+            <br><br>
+            <button class="btn" onclick="restartApp()">🔄 Try Again</button>
+        </div>
+    </div>
+
+    <!-- Firebase SDKs (compat build, easiest to use directly in a script tag) -->
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
+    <script>
+        /* =========================================================
+           FIREBASE SETUP
+           -----------------------------------------------------------
+           1. Go to https://console.firebase.google.com
+           2. Create a project (or use an existing one)
+           3. Click the </> (web app) icon to register a web app
+           4. Copy the config object Firebase gives you and paste it
+              below, replacing the placeholder values.
+           5. In the Firebase console, go to Build > Firestore Database
+              > Create database (Start in test mode is fine for a class
+              project, but see the security note at the bottom of this
+              file before sharing the link publicly).
+           ========================================================= */
+        const firebaseConfig = {
+            apiKey: "AIzaSyBk3vPfmr3icRPjzw7b7rAEgnszLWes59w",
+            authDomain: "coc3ict.firebaseapp.com",
+            projectId: "coc3ict",
+            storageBucket: "coc3ict.firebasestorage.app",
+            messagingSenderId: "233492035407",
+            appId: "1:233492035407:web:f6edce27c9deeb7b46373a",
+            measurementId: "G-3RX8QZ77S2"
+        };
+
+        let db = null;
+        let firebaseReady = false;
+
+        window.addEventListener('DOMContentLoaded', () => {
+            if (typeof firebase === 'undefined') {
+                console.error("Firebase SDK scripts did not load. Check your internet connection or ad-blocker.");
+                const warn = document.createElement('div');
+                warn.style.cssText = "background:#fff3cd;color:#856404;padding:12px;border-radius:10px;margin-bottom:15px;font-size:0.9em;text-align:center;";
+                warn.textContent = "⚠️ Could not load Firebase. Make sure you're connected to the internet (this app loads Firebase from the web) and try a different browser if this persists.";
+                document.querySelector('.container').prepend(warn);
+                return;
+            }
+            try {
+                firebase.initializeApp(firebaseConfig);
+                db = firebase.firestore();
+                firebaseReady = true;
+            } catch (err) {
+                console.error("Firebase failed to initialize. Did you fill in firebaseConfig?", err);
+            }
+        });
+
+        const SCORES_COLLECTION = "coc3_quiz_scores";
+    </script>
+
+    <script>
+        const questions = [
+            { q: "What is a client in a client-server network?", options: ["A computer that provides services to other computers", "A computer that requests services from a server", "A network cable", "A router"], answer: 1 },
+            { q: "What is the main function of a server?", options: ["Play games", "Store files and provide network services", "Browse the internet only", "Print documents only"], answer: 1 },
+            { q: "Which operating system is commonly used as a server OS?", options: ["Windows Server", "Windows 11 Home", "Android", "Chrome OS"], answer: 0 },
+            { q: "Which server role automatically assigns IP addresses to client computers?", options: ["DNS", "DHCP", "FTP", "IIS"], answer: 1 },
+            { q: "What does DHCP stand for?", options: ["Dynamic Host Configuration Protocol", "Data Host Configuration Process", "Domain Host Connection Protocol", "Dynamic Hardware Communication Program"], answer: 0 },
+            { q: "Which server role translates domain names into IP addresses?", options: ["DHCP", "DNS", "FTP", "SMTP"], answer: 1 },
+            { q: "What does DNS stand for?", options: ["Domain Name System", "Data Network Service", "Dynamic Network System", "Domain Network Server"], answer: 0 },
+            { q: "Which protocol is used for transferring files over a network?", options: ["HTTP", "FTP", "SMTP", "POP3"], answer: 1 },
+            { q: "Which protocol is used to browse websites?", options: ["HTTP", "FTP", "DNS", "DHCP"], answer: 0 },
+            { q: "Which Windows Server feature allows centralized user management?", options: ["Active Directory", "Paint", "Calculator", "Notepad"], answer: 0 },
+            { q: "What is Active Directory primarily used for?", options: ["Video editing", "Managing users, computers, and resources", "Playing multimedia", "Installing games"], answer: 1 },
+            { q: "What is a domain?", options: ["A type of printer", "A logical group of computers managed by a server", "A USB device", "A monitor"], answer: 1 },
+            { q: "Which account has full administrative privileges on a Windows Server?", options: ["Guest", "Administrator", "User", "Standard"], answer: 1 },
+            { q: "What is the purpose of file sharing?", options: ["Allow users to access shared files over a network", "Speed up the CPU", "Increase RAM", "Protect the monitor"], answer: 0 },
+            { q: "Which permission allows users to view files without changing them?", options: ["Full Control", "Read", "Modify", "Write"], answer: 1 },
+            { q: "Which permission allows users to edit files?", options: ["Read", "Modify", "Deny", "View"], answer: 1 },
+            { q: "What is Group Policy used for?", options: ["Install games", "Apply settings and security policies to users and computers", "Browse the internet", "Print documents"], answer: 1 },
+            { q: "Which command checks connectivity between a client and a server?", options: ["ping", "copy", "mkdir", "format"], answer: 0 },
+            { q: "Which command displays the IP configuration of a client computer?", options: ["ipconfig", "ping", "tracert", "net use"], answer: 0 },
+            { q: "Which server role hosts websites?", options: ["DHCP", "IIS", "DNS", "FTP"], answer: 1 },
+            { q: "What does IIS stand for?", options: ["Internet Information Services", "Internet Internal Server", "Information Internet System", "Integrated Internet Service"], answer: 0 },
+            { q: "Which protocol is commonly used to send emails?", options: ["SMTP", "HTTP", "FTP", "DNS"], answer: 0 },
+            { q: "Which protocol is commonly used to receive emails?", options: ["POP3", "FTP", "DNS", "DHCP"], answer: 0 },
+            { q: "Which protocol provides secure remote access to a Linux server?", options: ["SSH", "HTTP", "FTP", "SMTP"], answer: 0 },
+            { q: "What is the primary purpose of a firewall?", options: ["Increase storage capacity", "Protect the network from unauthorized access", "Speed up the processor", "Install applications"], answer: 1 },
+            { q: "Which device connects clients to a server in a Local Area Network?", options: ["Switch", "Scanner", "Webcam", "Printer"], answer: 0 },
+            { q: "Why is it important to back up server data?", options: ["To increase RAM", "To recover files after data loss or system failure", "To improve monitor resolution", "To reduce internet usage"], answer: 1 },
+            { q: "Which server role manages user authentication in a Windows domain?", options: ["Active Directory Domain Services (AD DS)", "FTP", "IIS", "DHCP"], answer: 0 },
+            { q: "Which network model uses centralized management?", options: ["Peer-to-Peer", "Client-Server", "Ring", "Bus"], answer: 1 },
+            { q: "What is one advantage of a client-server network?", options: ["No centralized security", "Easier management of users, files, and security", "Every client acts as a server", "No need for backups"], answer: 1 },
+            { q: "What is the main purpose of creating user accounts on a server?", options: ["To install software automatically", "To control user access to network resources", "To increase storage capacity", "To speed up the internet"], answer: 1 },
+            { q: "Which server role allows users to store and access shared documents over the network?", options: ["File Server", "DNS Server", "DHCP Server", "Print Server"], answer: 0 },
+            { q: "What is the purpose of assigning permissions to shared folders?", options: ["To improve network speed", "To control who can access or modify files", "To increase RAM", "To install applications remotely"], answer: 1 },
+            { q: "Which of the following is an example of a client device?", options: ["Windows Server", "Domain Controller", "Desktop computer used by an employee", "DNS Server"], answer: 2 },
+            { q: "Which tool in Windows Server is commonly used to install and manage server roles and features?", options: ["Task Manager", "Server Manager", "Control Panel", "Device Manager"], answer: 1 },
+            { q: "Before a client computer can join a Windows domain, what must it have?", options: ["A valid network connection to the server", "A printer installed", "A graphics card upgrade", "A DVD drive"], answer: 0 },
+            { q: "What happens when a client computer joins a domain?", options: ["It becomes a server.", "It can be centrally managed and authenticated by the domain controller.", "It automatically receives administrator privileges.", "It disconnects from the network."], answer: 1 },
+            { q: "Which server service enables users to print using a shared network printer?", options: ["File Server", "Print Server", "Web Server", "DHCP Server"], answer: 1 },
+            { q: "Which of the following is a benefit of centralized authentication in a client-server network?", options: ["Users need different passwords for every computer.", "Users can log in using one account across domain computers.", "Every computer manages users independently.", "It removes the need for network security."], answer: 1 },
+            { q: "Why is it important to regularly update a server's operating system?", options: ["To change the server's name", "To improve security, stability, and performance", "To reduce hard drive capacity", "To disable network services"], answer: 1 }
+        ];
+
+        let currentQuestion = 0;
+        let userAnswers = new Array(questions.length).fill(null);
+        let studentName = "";
+        let lastSavedDocId = null;
+
+        function startApp() {
+            const nameInput = document.getElementById('studentName').value.trim();
+            if (!nameInput) {
+                alert("Please enter your name to start.");
+                return;
+            }
+            studentName = nameInput;
+            document.getElementById('nameSection').style.display = 'none';
+            document.getElementById('quizSection').style.display = 'block';
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            const q = questions[currentQuestion];
+            document.getElementById('questionText').textContent = `${currentQuestion + 1}. ${q.q}`;
+            document.getElementById('questionCounter').textContent = `Question ${currentQuestion + 1} of ${questions.length}`;
+
+            const progress = ((currentQuestion + 1) / questions.length) * 100;
+            document.getElementById('progressFill').style.width = progress + '%';
+
+            const optionsContainer = document.getElementById('optionsContainer');
+            optionsContainer.innerHTML = '';
+
+            const letters = ['A', 'B', 'C', 'D'];
+            q.options.forEach((opt, index) => {
+                const div = document.createElement('div');
+                div.className = 'option';
+                if (userAnswers[currentQuestion] === index) {
+                    div.classList.add('selected');
+                }
+                div.onclick = () => selectOption(index);
+                div.innerHTML = `<span class="option-letter">${letters[index]}</span> ${opt}`;
+                optionsContainer.appendChild(div);
+            });
+
+            document.getElementById('prevBtn').disabled = currentQuestion === 0;
+            document.getElementById('nextBtn').textContent = currentQuestion === questions.length - 1 ? '✓ Finish' : 'Next →';
+            document.getElementById('nextBtn').disabled = userAnswers[currentQuestion] === null;
+        }
+
+        function selectOption(index) {
+            userAnswers[currentQuestion] = index;
+            const options = document.querySelectorAll('.option');
+            options.forEach((opt, i) => {
+                opt.classList.toggle('selected', i === index);
+            });
+            document.getElementById('nextBtn').disabled = false;
+        }
+
+        function nextQuestion() {
+            if (currentQuestion < questions.length - 1) {
+                currentQuestion++;
+                loadQuestion();
+            } else {
+                showResults();
+            }
+        }
+
+        function prevQuestion() {
+            if (currentQuestion > 0) {
+                currentQuestion--;
+                loadQuestion();
+            }
+        }
+
+        function showResults() {
+            try {
+                document.getElementById('quizSection').style.display = 'none';
+                document.getElementById('resultsSection').style.display = 'block';
+
+                let correct = 0;
+                userAnswers.forEach((ans, i) => {
+                    if (ans === questions[i].answer) correct++;
+                });
+
+                const percentage = Math.round((correct / questions.length) * 100);
+
+                document.getElementById('resultName').textContent = studentName;
+                document.getElementById('scoreNumber').textContent = correct;
+                document.getElementById('percentage').textContent = percentage + '%';
+                document.getElementById('correctCount').textContent = correct;
+
+                let grade, feedback;
+                if (percentage >= 90) { grade = 'A'; feedback = '🌟 Outstanding! Excellent knowledge of Client and Server concepts! You are ready for the industry!'; }
+                else if (percentage >= 80) { grade = 'B'; feedback = '👍 Great job! You have a strong understanding of client-server networking. Keep it up!'; }
+                else if (percentage >= 70) { grade = 'C'; feedback = '📚 Good work! You understand the basics, but review DHCP, DNS, and Active Directory more.'; }
+                else if (percentage >= 60) { grade = 'D'; feedback = '💪 Passed! Review server roles, protocols, and network models to improve your score.'; }
+                else { grade = 'F'; feedback = '🔄 Keep practicing! Focus on understanding client-server architecture, protocols, and Windows Server roles.'; }
+
+                document.getElementById('grade').textContent = grade;
+                document.getElementById('feedback').textContent = feedback;
+
+                const reviewSection = document.getElementById('reviewSection');
+                reviewSection.innerHTML = '<h3 style="margin-bottom:15px; color:#1a5276;">📋 Review Your Answers:</h3>';
+
+                questions.forEach((q, i) => {
+                    const userAns = userAnswers[i];
+                    const isCorrect = userAns === q.answer;
+                    const letters = ['A', 'B', 'C', 'D'];
+
+                    const div = document.createElement('div');
+                    div.className = `review-item ${isCorrect ? 'correct-review' : 'wrong-review'}`;
+                    div.innerHTML = `
+                        <div class="review-status">${isCorrect ? '✅ Correct' : '❌ Wrong'}</div>
+                        <strong>Q${i+1}:</strong> ${q.q}<br>
+                        <span style="color: ${isCorrect ? '#27ae60' : '#e74c3c'}">
+                            Your answer: ${userAns !== null ? letters[userAns] + '. ' + q.options[userAns] : 'No answer'}<br>
+                            ${!isCorrect ? `<strong>Correct answer:</strong> ${letters[q.answer]}. ${q.options[q.answer]}` : ''}
+                        </span>
+                    `;
+                    reviewSection.appendChild(div);
+                });
+
+                saveScoreToFirebase(correct, percentage, grade);
+            } catch (err) {
+                console.error("showResults failed:", err);
+                const statusEl = document.getElementById('saveStatus');
+                if (statusEl) {
+                    statusEl.textContent = "⚠️ Error displaying results: " + err.message;
+                    statusEl.className = "save-status error";
+                }
+            }
+        }
+
+        /* =========================================================
+           SAVE SCORE TO FIRESTORE
+           Each completed quiz attempt is written as one document in
+           the "coc3_quiz_scores" collection with: name, score,
+           total, percentage, grade, and a server timestamp.
+           ========================================================= */
+        async function saveScoreToFirebase(correct, percentage, grade) {
+            const statusEl = document.getElementById('saveStatus');
+
+            if (!firebaseReady || !db) {
+                statusEl.textContent = "⚠️ Firebase not configured — score saved locally only.";
+                statusEl.className = "save-status error";
+                loadLeaderboard();
+                return;
+            }
+
+            statusEl.textContent = "Saving your score...";
+            statusEl.className = "save-status saving";
+
+            try {
+                const docRef = await db.collection(SCORES_COLLECTION).add({
+                    name: studentName,
+                    score: correct,
+                    total: questions.length,
+                    percentage: percentage,
+                    grade: grade,
+                    timestamp: firebase.firestore.FieldValue.serverTimestamp()
+                });
+                lastSavedDocId = docRef.id;
+                statusEl.textContent = "✅ Score saved!";
+                statusEl.className = "save-status saved";
+            } catch (err) {
+                console.error("Error saving score:", err);
+                statusEl.textContent = "⚠️ Could not save score. Check your Firebase config and Firestore rules.";
+                statusEl.className = "save-status error";
+            }
+
+            loadLeaderboard();
+        }
+
+        /* =========================================================
+           LOAD LEADERBOARD
+           Pulls the top 10 scores (by percentage, then most recent)
+           from Firestore and renders them.
+           ========================================================= */
+        async function loadLeaderboard() {
+            const listEl = document.getElementById('leaderboardList');
+
+            if (!firebaseReady || !db) {
+                listEl.innerHTML = '<div class="leaderboard-row"><span>Leaderboard unavailable — Firebase not configured.</span></div>';
+                return;
+            }
+
+            try {
+                const snapshot = await db.collection(SCORES_COLLECTION)
+                    .orderBy("percentage", "desc")
+                    .orderBy("timestamp", "desc")
+                    .limit(10)
+                    .get();
+
+                if (snapshot.empty) {
+                    listEl.innerHTML = '<div class="leaderboard-row"><span>No scores yet. Be the first!</span></div>';
+                    return;
+                }
+
+                listEl.innerHTML = '';
+                let rank = 1;
+                snapshot.forEach(doc => {
+                    const data = doc.data();
+                    const row = document.createElement('div');
+                    row.className = 'leaderboard-row' + (doc.id === lastSavedDocId ? ' me' : '');
+                    row.innerHTML = `
+                        <span class="lb-rank">#${rank}</span>
+                        <span class="lb-name">${escapeHtml(data.name || 'Unknown')}</span>
+                        <span class="lb-score">${data.score}/${data.total} (${data.percentage}%)</span>
+                    `;
+                    listEl.appendChild(row);
+                    rank++;
+                });
+            } catch (err) {
+                console.error("Error loading leaderboard:", err);
+                listEl.innerHTML = '<div class="leaderboard-row"><span>⚠️ Could not load leaderboard.</span></div>';
+            }
+        }
+
+        function escapeHtml(str) {
+            const div = document.createElement('div');
+            div.textContent = str;
+            return div.innerHTML;
+        }
+
+        function toggleReview() {
+            const reviewSection = document.getElementById('reviewSection');
+            const btn = document.getElementById('reviewBtn');
+            if (reviewSection.classList.contains('hidden')) {
+                reviewSection.classList.remove('hidden');
+                btn.textContent = '📋 Hide Review';
+            } else {
+                reviewSection.classList.add('hidden');
+                btn.textContent = '📋 Show Review';
+            }
+        }
+
+        function restartApp() {
+            currentQuestion = 0;
+            userAnswers = new Array(questions.length).fill(null);
+            lastSavedDocId = null;
+            document.getElementById('resultsSection').style.display = 'none';
+            document.getElementById('nameSection').style.display = 'block';
+            document.getElementById('studentName').value = '';
+            document.getElementById('reviewSection').classList.add('hidden');
+            document.getElementById('reviewBtn').textContent = '📋 Show Review';
+            document.getElementById('saveStatus').textContent = '';
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if (document.getElementById('quizSection').style.display === 'none') return;
+
+            if (e.key >= '1' && e.key <= '4') {
+                selectOption(parseInt(e.key) - 1);
+            } else if (e.key === 'ArrowRight' || e.key === 'Enter') {
+                if (!document.getElementById('nextBtn').disabled) nextQuestion();
+            } else if (e.key === 'ArrowLeft') {
+                prevQuestion();
+            }
+        });
+    </script>
+</body>
+</html>
